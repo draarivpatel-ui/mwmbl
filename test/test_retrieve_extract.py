@@ -122,3 +122,17 @@ def test_strip_dom_control_chars():
     retrieve.strip_dom_control_chars(dom)
     text = "".join(dom.itertext())
     assert "\x01" not in text and "\x02" not in text and "\x0e" not in text
+
+
+def test_crawl_url_strips_noncharacters(monkeypatch):
+    # U+FFFE and U+FFFF survive the parser, but lxml raises ValueError when
+    # text that still holds them is assigned back to an element.
+    html = (
+        "<html><head><title>kitsas</title></head><body>"
+        "<p>kitsas \uffff (genitive kitsa, partitive kitsast) &#xFFFE; tail</p>"
+        "</body></html>"
+    )
+    content = _crawl_html(monkeypatch, html)["content"]
+    assert content is not None
+    assert "\uffff" not in content["extract"] and "\ufffe" not in content["extract"]
+    assert "kitsas" in content["extract"]

@@ -352,8 +352,9 @@ def get_new_links(paragraphs: list[Paragraph], current_url):
 # The same control characters crawl_url strips from the raw response bytes.
 # Numeric character references such as &#1; are ASCII on the wire, so they
 # only appear once the HTML parser decodes them into text, tails or attribute
-# values, which lxml then refuses to move around while cleaning.
-CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+# values, which lxml then refuses to move around while cleaning. U+FFFE and
+# U+FFFF get through the parser too, and lxml refuses to set text holding them.
+CONTROL_CHARS_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 
 
 def strip_dom_control_chars(dom) -> None:
